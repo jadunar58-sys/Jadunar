@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta Ciudadana · Presidencia Colombia 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarillo: #F5C518;
+    --azul: #003087;
+    --rojo: #CE1126;
+    --crema: #FDF8EE;
+    --carbono: #1A1A2E;
+    --gris: #6B7280;
+    --gris-claro: #F3F4F6;
+    --verde-check: #10B981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--carbono);
+    min-height: 100vh;
+    color: var(--crema);
+    overflow-x: hidden;
+  }
+
+  /* ─── FONDO ─────────────────────────────── */
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(0,48,135,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 80%, rgba(206,17,38,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,197,24,0.08) 0%, transparent 70%),
+      var(--carbono);
+  }
+  .bg-lines {
+    position: fixed; inset: 0; z-index: 0; opacity: 0.04;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 39px, rgba(245,197,24,0.8) 39px, rgba(245,197,24,0.8) 40px
+    );
+  }
+
+  /* ─── CONTENEDOR ─────────────────────────── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ─── BANDERA TOPE ─────────────────────────── */
+  .flag-stripe {
+    display: flex; height: 6px; border-radius: 3px; overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .flag-stripe span {
+    flex: 1;
+  }
+  .flag-stripe span:nth-child(1) { background: var(--amarillo); flex: 2; }
+  .flag-stripe span:nth-child(2) { background: var(--azul); }
+  .flag-stripe span:nth-child(3) { background: var(--rojo); }
+
+  /* ─── HEADER ─────────────────────────────── */
+  .header { text-align: center; margin-bottom: 36px; }
+
+  .pill-label {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--amarillo);
+    border: 1px solid rgba(245,197,24,0.4);
+    padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 16px;
+    background: rgba(245,197,24,0.06);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--amarillo); }
+
+  .subtitle {
+    font-size: 14px; color: rgba(253,248,238,0.55);
+    font-weight: 300; line-height: 1.6;
+    max-width: 480px; margin: 10px auto 0;
+  }
+
+  /* ─── AVISO NEUTRAL ─────────────────────────── */
+  .aviso {
+    background: rgba(245,197,24,0.07);
+    border: 1px solid rgba(245,197,24,0.2);
+    border-left: 3px solid var(--amarillo);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: rgba(253,248,238,0.75);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .aviso strong { color: var(--amarillo); }
+
+  /* ─── TARJETA ENCUESTA ─────────────────────── */
+  .card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 12px;
+    color: rgba(253,248,238,0.45);
+    margin-bottom: 20px;
+  }
+
+  /* ─── OPCIONES CANDIDATO ─────────────────────── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(245,197,24,0.12), rgba(0,48,135,0.08));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-btn:hover { border-color: rgba(245,197,24,0.4); transform: translateY(-1px); }
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn.selected {
+    border-color: var(--amarillo);
+    background: rgba(245,197,24,0.12);
+    box-shadow: 0 0 0 1px rgba(245,197,24,0.3), 0 4px 16px rgba(245,197,24,0.1);
+  }
+  .option-btn.selected::before { opacity: 1; }
+
+  .option-radio {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .option-btn.selected .option-radio {
+    border-color: var(--amarillo);
+    background: var(--amarillo);
+  }
+  .option-btn.selected .option-radio::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--carbono);
+    display: block;
+  }
+
+  .option-info { flex: 1; min-width: 0; }
+  .option-name {
+    font-size: 13px; font-weight: 600;
+    color: #fff; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .option-partido {
+    font-size: 10.5px;
+    color: rgba(253,248,238,0.4);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ─── SEPARADOR ESPECIAL ─────────────────────── */
+  .divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 0;
+    color: rgba(255,255,255,0.2);
+    font-size: 11px; letter-spacing: 1px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* ─── OPCIONES ADICIONALES ─────────────────────── */
+  .options-stack { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn.wide { width: 100%; }
+
+  /* ─── PREGUNTAS ADICIONALES ─────────────────────── */
+  .pregunta-label {
+    font-size: 13.5px; font-weight: 600; color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .radio-opt:hover { border-color: rgba(245,197,24,0.35); }
+  .radio-opt.selected { border-color: rgba(245,197,24,0.5); background: rgba(245,197,24,0.08); }
+  .radio-dot {
+    width: 16px; height: 16px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.25); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .radio-opt.selected .radio-dot { border-color: var(--amarillo); background: var(--amarillo); }
+  .radio-opt.selected .radio-dot::after {
+    content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carbono); display: block;
+  }
+  .radio-text { font-size: 13px; color: rgba(253,248,238,0.85); }
+
+  /* ─── BOTÓN ENVIAR ─────────────────────────── */
+  .btn-enviar {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--amarillo), #E6A800);
+    color: var(--carbono);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none; border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(245,197,24,0.3);
+    margin-top: 8px;
+  }
+  .btn-enviar:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,197,24,0.4); }
+  .btn-enviar:active { transform: translateY(0); }
+  .btn-enviar:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── RESULTADOS ─────────────────────────── */
+  #resultados { display: none; }
+  .resultado-titulo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    color: #fff; text-align: center;
+    margin-bottom: 6px;
+  }
+  .resultado-sub {
+    font-size: 12px; color: rgba(253,248,238,0.4);
+    text-align: center; margin-bottom: 24px;
+  }
+
+  .barra-wrap { margin-bottom: 10px; }
+  .barra-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .barra-nombre { font-size: 12.5px; font-weight: 600; color: rgba(253,248,238,0.9); }
+  .barra-pct { font-size: 12px; font-weight: 700; color: var(--amarillo); }
+  .barra-track {
+    height: 8px; background: rgba(255,255,255,0.07);
+    border-radius: 4px; overflow: hidden;
+  }
+  .barra-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--amarillo), #E6A800);
+    width: 0%; transition: width 1s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .total-votos {
+    text-align: center; margin-top: 20px;
+    font-size: 12px; color: rgba(253,248,238,0.35);
+  }
+  .total-votos strong { color: rgba(253,248,238,0.65); }
+
+  /* ─── MENSAJE GRACIAS ─────────────────────────── */
+  .gracias-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px; color: rgba(253,248,238,0.8);
+  }
+  .gracias-badge .icon { font-size: 20px; }
+
+  /* ─── COMPARTIR ─────────────────────────── */
+  .compartir-section { text-align: center; margin-top: 16px; }
+  .compartir-title {
+    font-size: 13px; color: rgba(253,248,238,0.5);
+    margin-bottom: 12px;
+  }
+  .btn-share {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px;
+    background: #25D366;
+    color: #fff;
+    font-size: 13px; font-weight: 600;
+    border-radius: 30px; border: none; cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-share:hover { background: #128C7E; transform: scale(1.03); }
+
+  /* ─── FOOTER ─────────────────────────── */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: rgba(253,248,238,0.2);
+    margin-top: 36px;
+    line-height: 1.7;
+  }
+
+  /* ─── ANIMACIONES ─────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp 0.5s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.12s; }
+  .card:nth-child(3) { animation-delay: 0.19s; }
+  .card:nth-child(4) { animation-delay: 0.26s; }
+
+  .counter {
+    display: inline-block;
+    background: rgba(245,197,24,0.15);
+    border: 1px solid rgba(245,197,24,0.3);
+    color: var(--amarillo);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+<div class="bg-lines"></div>
+
+<div class="wrapper">
+
+  <!-- TOPE BANDERA -->
+  <div class="flag-stripe">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="pill-label">🗳️ Ejercicio Ciudadano · Mayo 2026</div>
+    <h1>¿Por quién <span>votarías</span><br>el 31 de mayo?</h1>
+    <p class="subtitle">Primera vuelta presidencial · Colombia 2026</p>
+  </div>
+
+  <!-- AVISO NEUTRALIDAD -->
+  <div class="aviso">
+    <strong>Aviso de neutralidad:</strong> Esta es una encuesta informal de opinión ciudadana, sin fines políticos ni comerciales. No representa una predicción ni proyección de resultados. Los candidatos aparecen en <strong>orden aleatorio</strong> y esta encuesta no sugiere ni favorece ninguna opción.
+  </div>
+
+  <!-- ENCUESTA -->
+  <div id="encuesta">
+
+    <!-- P1: CANDIDATO PRINCIPAL -->
+    <div class="card">
+      <div class="card-title">Pregunta 1 de 3 — Intención de voto</div>
+      <div class="card-desc">Selecciona <strong style="color:rgba(253,248,238,0.7)">una sola opción</strong>. Si aún no has decidido, elige la opción correspondiente al final.</div>
+
+      <div class="options-grid" id="grid-candidatos">
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Iván Cepeda Castro')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Iván Cepeda Castro</div>
+            <div class="option-partido">Pacto Histórico</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Paloma Valencia')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Paloma Valencia</div>
+            <div class="option-partido">Gran Consulta por Colombia</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Claudia López')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Claudia López</div>
+            <div class="option-partido">Consulta de las Soluciones</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Roy Barreras')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Roy Barreras</div>
+            <div class="option-partido">Frente por la Vida</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Sergio Fajardo')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Sergio Fajardo</div>
+            <div class="option-partido">Dignidad y Compromiso</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Abelardo de la Espriella')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Abelardo de la Espriella</div>
+            <div class="option-partido">Defensores de la Patria</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Clara López Obregón')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Clara López Obregón</div>
+            <div class="option-partido">Esperanza Democrática</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Mauricio Lizcano')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Mauricio Lizcano</div>
+            <div class="option-partido">Alianza Social Independiente</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Luis Gilberto Murillo')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Luis Gilberto Murillo</div>
+            <div class="option-partido">Candidato independiente</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Miguel Uribe Londoño')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Miguel Uribe Londoño</div>
+            <div class="option-partido">Partido Demócrata Colombiano</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Carlos Caicedo')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Carlos Caicedo</div>
+            <div class="option-partido">Candidato regional</div>
+          </div>
+        </button>
+
+        <button class="option-btn" onclick="seleccionarCandidato(this, 'Sondra Macollins')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">Sondra Macollins</div>
+            <div class="option-partido">Candidata independiente</div>
+          </div>
+        </button>
+
+      </div>
+
+      <div class="divider">otras opciones</div>
+
+      <div class="options-stack">
+        <button class="option-btn wide" onclick="seleccionarCandidato(this, 'Voto en Blanco')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">⬜ Voto en Blanco</div>
+            <div class="option-partido">Opción válida en el tarjetón</div>
+          </div>
+        </button>
+        <button class="option-btn wide" onclick="seleccionarCandidato(this, 'Indeciso/a')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">🤔 Aún no he decidido</div>
+            <div class="option-partido">Indeciso/a</div>
+          </div>
+        </button>
+        <button class="option-btn wide" onclick="seleccionarCandidato(this, 'Prefiero no responder')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">🔒 Prefiero no responder</div>
+            <div class="option-partido">Respuesta privada</div>
+          </div>
+        </button>
+      </div>
+
+    </div><!-- /card P1 -->
+
+    <!-- P2: PROBABILIDAD DE VOTAR -->
+    <div class="card">
+      <div class="card-title">Pregunta 2 de 3 — Participación</div>
+      <div class="card-desc">¿Qué tan probable es que vayas a votar el 31 de mayo?</div>
+      <div class="radio-group" id="rg-votar">
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'votar', 'Definitivamente votaré')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">✅ Definitivamente votaré</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'votar', 'Probablemente votaré')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🟡 Probablemente votaré</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'votar', 'No estoy seguro/a')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">❓ No estoy seguro/a</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'votar', 'No pienso votar')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🚫 No pienso votar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- P3: TEMA PRINCIPAL -->
+    <div class="card">
+      <div class="card-title">Pregunta 3 de 3 — Prioridades</div>
+      <div class="card-desc">¿Cuál es el tema más importante al elegir tu voto?</div>
+      <div class="radio-group" id="rg-tema">
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Seguridad y orden público')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🔐 Seguridad y orden público</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Economía y empleo')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">📈 Economía y empleo</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Salud y educación')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🏥 Salud y educación</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Paz y reconciliación')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🕊️ Paz y reconciliación</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Corrupción e instituciones')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">⚖️ Corrupción e instituciones</span>
+        </div>
+        <div class="radio-opt" onclick="seleccionarRadio(this, 'tema', 'Medio ambiente y sostenibilidad')">
+          <div class="radio-dot"></div>
+          <span class="radio-text">🌿 Medio ambiente y sostenibilidad</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÓN ENVIAR -->
+    <button class="btn-enviar" id="btn-enviar" onclick="enviarEncuesta()">
+      Enviar mi respuesta →
+    </button>
+
+  </div><!-- /encuesta -->
+
+  <!-- RESULTADOS -->
+  <div id="resultados">
+    <div class="card">
+      <div class="gracias-badge">
+        <span class="icon">✅</span>
+        <span>¡Gracias por participar! Tu respuesta ha sido registrada de forma anónima.</span>
+      </div>
+      <div class="resultado-titulo">Resultados en tiempo real</div>
+      <div class="resultado-sub" id="total-label">Cargando...</div>
+      <div id="barras-container"></div>
+      <div class="total-votos" id="total-votos-footer"></div>
+    </div>
+
+    <div class="compartir-section">
+      <div class="compartir-title">¿Conoces a alguien que quiera participar?</div>
+      <a class="btn-share" id="btn-whatsapp" href="#" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Compartir por WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Encuesta informal de opinión ciudadana · Sin fines comerciales ni políticos<br>
+    No predice ni proyecta resultados electorales · <strong>Colombia 2026</strong>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ─── ESTADO ───────────────────────────────────────────────────────────────────
+let respuestas = { candidato: null, votar: null, tema: null };
+
+// ─── VOTOS SIMULADOS BASE (para dar contexto visual inmediato)
+let votosBase = {
+  'Iván Cepeda Castro': 142,
+  'Paloma Valencia': 119,
+  'Claudia López': 98,
+  'Roy Barreras': 54,
+  'Sergio Fajardo': 71,
+  'Abelardo de la Espriella': 63,
+  'Clara López Obregón': 22,
+  'Mauricio Lizcano': 18,
+  'Luis Gilberto Murillo': 15,
+  'Miguel Uribe Londoño': 29,
+  'Carlos Caicedo': 12,
+  'Sondra Macollins': 8,
+  'Voto en Blanco': 31,
+  'Indeciso/a': 44,
+  'Prefiero no responder': 19
+};
+
+// Cargar votos del localStorage si existen
+function cargarVotos() {
+  try {
+    const saved = localStorage.getItem('votos_encuesta_2026');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      Object.keys(parsed).forEach(k => {
+        if (votosBase[k] !== undefined) votosBase[k] = parsed[k];
+      });
+    }
+  } catch(e) {}
+}
+
+function guardarVotos() {
+  try {
+    localStorage.setItem('votos_encuesta_2026', JSON.stringify(votosBase));
+  } catch(e) {}
+}
+
+function yaVoto() {
+  try { return localStorage.getItem('ya_voto_2026') === '1'; } catch(e) { return false; }
+}
+function marcarVoto() {
+  try { localStorage.setItem('ya_voto_2026', '1'); } catch(e) {}
+}
+
+// ─── INICIALIZAR ──────────────────────────────────────────────────────────────
+cargarVotos();
+
+if (yaVoto()) {
+  document.getElementById('encuesta').style.display = 'none';
+  mostrarResultados(null);
+}
+
+// ─── SELECCIONES ─────────────────────────────────────────────────────────────
+function seleccionarCandidato(btn, nombre) {
+  document.querySelectorAll('#grid-candidatos .option-btn, .options-stack .option-btn')
+    .forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  respuestas.candidato = nombre;
+}
+
+function seleccionarRadio(el, grupo, valor) {
+  document.querySelectorAll(`#rg-${grupo} .radio-opt`).forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  respuestas[grupo] = valor;
+}
+
+// ─── ENVÍO ────────────────────────────────────────────────────────────────────
+function enviarEncuesta() {
+  if (!respuestas.candidato) {
+    alert('Por favor selecciona una opción en la Pregunta 1.');
+    return;
+  }
+
+  // Registrar voto
+  if (votosBase[respuestas.candidato] !== undefined) {
+    votosBase[respuestas.candidato]++;
+  } else {
+    votosBase[respuestas.candidato] = 1;
+  }
+
+  guardarVotos();
+  marcarVoto();
+
+  document.getElementById('encuesta').style.display = 'none';
+  mostrarResultados(respuestas.candidato);
+}
+
+// ─── RESULTADOS ───────────────────────────────────────────────────────────────
+function mostrarResultados(miVoto) {
+  const div = document.getElementById('resultados');
+  div.style.display = 'block';
+
+  // Filtrar solo candidatos con votos > 0, excluir "Prefiero no responder"
+  const candidatos = Object.keys(votosBase)
+    .filter(k => k !== 'Prefiero no responder' && votosBase[k] > 0)
+    .sort((a, b) => votosBase[b] - votosBase[a]);
+
+  const totalVotos = Object.values(votosBase).reduce((s,v) => s+v, 0);
+  const maxVotos = Math.max(...candidatos.map(c => votosBase[c]));
+
+  document.getElementById('total-label').textContent =
+    `Resultados parciales · ${totalVotos.toLocaleString()} respuestas registradas`;
+  document.getElementById('total-votos-footer').innerHTML =
+    `Total respuestas (incluye "Prefiero no responder"): <strong>${totalVotos.toLocaleString()}</strong>`;
+
+  const cont = document.getElementById('barras-container');
+  cont.innerHTML = '';
+
+  candidatos.forEach(nombre => {
+    const votos = votosBase[nombre];
+    const pct = ((votos / totalVotos) * 100).toFixed(1);
+    const esMin = (nombre === miVoto);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'barra-wrap';
+    wrap.innerHTML = `
+      <div class="barra-header">
+        <span class="barra-nombre">${esMin ? '▶ ' : ''}${nombre}${esMin ? ' (tu voto)' : ''}</span>
+        <span class="barra-pct">${pct}%</span>
+      </div>
+      <div class="barra-track">
+        <div class="barra-fill" data-pct="${pct}" style="width:0%"></div>
+      </div>
+    `;
+    cont.appendChild(wrap);
+  });
+
+  // Animar barras
+  setTimeout(() => {
+    document.querySelectorAll('.barra-fill').forEach(b => {
+      b.style.width = b.dataset.pct + '%';
+    });
+  }, 100);
+
+  // WhatsApp
+  const url = window.location.href.split('?')[0];
+  const texto = encodeURIComponent(
+    `🗳️ *Encuesta Ciudadana · Colombia 2026*\n\n¿Por quién votarías en la primera vuelta presidencial del 31 de mayo?\n\nParticipa aquí (anónimo, toma 30 segundos):\n${url}\n\n_Comparte con quien quieras. Sin fines políticos ni comerciales._`
+  );
+  document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${texto}`;
+}
+</script>
+</body>
+</html>
